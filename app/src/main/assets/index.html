@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANSEER book — Chromebook Launcher Studio</title>
+  <meta name="theme-color" content="#0b2447" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ANSEER book" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-family: "Roboto Slab", "Noto Sans Malayalam", Georgia, serif;
+      --font-sans: "Inter", "Noto Sans Malayalam", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-weight: 400;
+      --font-scale: 1;
+      --clock-size: 96px;
+      --widget-title-size: 20px;
+      --letter-spacing: 0px;
+      --text-color: #ffffff;
+      --accent-color: #1eb4f5;
+      --accent-hover: #3dc3ff;
+
+      --wp-bg: linear-gradient(135deg, #0b2447 0%, #114b78 40%, #0d6da0 72%, #091d36 100%);
+      --wp-image: none;
+      --wp-blur: 0px;
+      --wp-brightness: 100%;
+      --wp-saturation: 105%;
+      --wp-dim: 0.22;
+      --wp-fit: cover;
+      --wp-pos: center;
+
+      --surface: rgba(12, 34, 62, 0.86);
+      --surface-solid: #0f2c52;
+      --surface-elevated: rgba(18, 49, 86, 0.92);
+      --border-soft: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.28);
+
+      --tile-radius: 10px;
+      --tile-row-h: 118px;
+      --tile-gap: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: #091d36;
+      color: var(--text-color);
+      font-family: var(--font-family);
+      font-weight: var(--font-weight);
+      letter-spacing: var(--letter-spacing);
+      font-size: calc(15px * var(--font-scale));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Wallpaper Layers */
+    .wallpaper-base {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: var(--wp-bg);
+      background-image: var(--wp-image);
+      background-size: var(--wp-fit);
+      background-position: var(--wp-pos);
+      background-repeat: no-repeat;
+      filter: blur(var(--wp-blur)) brightness(var(--wp-brightness)) saturate(var(--wp-saturation));
+      transform: scale(1.03);
+      transition: filter 0.2s ease, background 0.3s ease;
+      pointer-events: none;
+    }
+
+    .wallpaper-gradient-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--wp-bg);
+      pointer-events: none;
+    }
+
+    .wallpaper-dim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(5, 14, 28, var(--wp-dim));
+      pointer-events: none;
+      transition: background 0.2s ease;
+    }
+
+    .wallpaper-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.65;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .wallpaper-pattern.hidden {
+      opacity: 0;
+    }
+
+    /* Main Shell */
+    .app-shell {
+      position: relative;
+      z-index: 3;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-color);
+      backdrop-filter: blur(14px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #27b9f8, #0082d6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 140, 230, 0.38);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-color);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: rgba(16, 30, 52, 0.62);
+      color: #ffffff;
+      backdrop-filter: blur(12px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: rgba(28, 48, 78, 0.85);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.primary {
+      background: var(--accent-color);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #062138;
+      box-shadow: 0 4px 16px rgba(30, 180, 245, 0.35);
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .pill-btn.emerald {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #d1fae5;
+    }
+
+    .pill-btn.emerald:hover {
+      background: rgba(16, 185, 129, 0.42);
+    }
+
+    .status-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: rgba(16, 62, 52, 0.68);
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+    }
+
+    .battery-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(18, 28, 44, 0.68);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+      white-space: nowrap;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    /* Hero Clock Section */
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .clock-block {
+      min-width: 0;
+    }
+
+    .greeting-line {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+      margin-bottom: 4px;
+    }
+
+    .clock-time {
+      font-size: clamp(46px, 8vw, var(--clock-size));
+      font-weight: var(--font-weight);
+      line-height: 1.02;
+      color: var(--text-color);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: calc(17px * var(--font-scale));
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      margin-top: 6px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(10, 22, 38, 0.68);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 3px;
+      backdrop-filter: blur(14px);
+    }
+
+    .seg-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: #ffffff;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-color);
+      color: #052239;
+    }
+
+    .stats-summary {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Section Control Bar */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(12, 26, 46, 0.56);
+      color: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .filter-pill.active {
+      background: #ffffff;
+      color: #0b2447;
+      border-color: #ffffff;
+    }
+
+    /* Metro Tile Grid */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: var(--tile-row-h);
+      gap: var(--tile-gap);
+      grid-auto-flow: dense;
+    }
+
+    .tile-grid.mode-compact {
+      --tile-row-h: 112px;
+      --tile-gap: 13px;
+    }
+
+    .tile-grid.mode-large {
+      --tile-row-h: 138px;
+      --tile-gap: 16px;
+    }
+
+    .tile-grid.mode-xl {
+      --tile-row-h: 162px;
+      --tile-gap: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .tile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .span-col-3, .span-col-4 {
+        grid-column: span 2 !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 12px 14px 40px;
+      }
+      .tile-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      .span-col-2, .span-col-3, .span-col-4 {
+        grid-column: span 1 !important;
+      }
+      .span-row-2 {
+        grid-row: span 1 !important;
+      }
+      .hero-meta {
+        align-items: flex-start;
+      }
+      .clock-time {
+        font-size: clamp(40px, 12vw, 64px);
+      }
+    }
+
+    .span-col-1 { grid-column: span 1; }
+    .span-col-2 { grid-column: span 2; }
+    .span-col-3 { grid-column: span 3; }
+    .span-row-1 { grid-row: span 1; }
+    .span-row-2 { grid-row: span 2; }
+
+    /* Metro Tile */
+    .metro-tile {
+      position: relative;
+      border-radius: var(--tile-radius);
+      padding: 18px 20px;
+      color: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+
+    .metro-tile:hover {
+      transform: translateY(-3px) scale(1.008);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .metro-tile:active {
+      transform: translateY(-1px) scale(0.996);
+    }
+
+    /* Lumia quarter-circle accent */
+    .metro-tile::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      top: -68px;
+      right: -54px;
+      pointer-events: none;
+    }
+
+    .metro-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, transparent 55%, rgba(0, 0, 0, 0.12) 100%);
+      pointer-events: none;
+    }
+
+    .tile-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tile-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.92;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .tile-icon-wrap.large {
+      font-size: 46px;
+    }
+
+    .tile-badge {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+
+    .tile-bottom {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+    }
+
+    .tile-title {
+      font-size: var(--widget-title-size);
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      word-break: break-word;
+    }
+
+    .tile-sub {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .tile-hover-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .metro-tile:hover .tile-hover-actions,
+    .widget-tile:hover .tile-hover-actions {
+      opacity: 1;
+    }
+
+    .mini-act-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 18, 34, 0.72);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .mini-act-btn:hover {
+      background: rgba(8, 18, 34, 0.96);
+    }
+
+    /* Lumia Color Gradients */
+    .c-blue   { background: linear-gradient(135deg, #00a3f5 0%, #0078d4 100%); }
+    .c-green  { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+    .c-purple { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); }
+    .c-orange { background: linear-gradient(135deg, #f97316 0%, #d94e07 100%); }
+    .c-red    { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+    .c-pink   { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+    .c-teal   { background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%); }
+    .c-slate  { background: linear-gradient(135deg, #334155 0%, #0f172a 100%); }
+
+    /* Live Inline Custom Widget Tile */
+    .widget-tile {
+      position: relative;
+      border-radius: var(--tile-radius);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 22, 38, 0.78);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .widget-header-title {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .widget-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .widget-iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: transparent;
+      min-height: 70px;
+    }
+
+    /* Dashed Add Tile */
+    .add-slot-tile {
+      border-radius: var(--tile-radius);
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(8, 22, 42, 0.36);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .add-slot-tile:hover {
+      border-color: var(--accent-color);
+      background: rgba(30, 180, 245, 0.16);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .add-slot-plus {
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 300;
+    }
+
+    /* Modals & Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 10, 22, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      background: linear-gradient(160deg, rgba(12, 40, 74, 0.96), rgba(9, 27, 50, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    .modal-card.wide {
+      max-width: 1020px;
+    }
+
+    .modal-card.fullscreen {
+      max-width: 1360px;
+      height: 90vh;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(6, 16, 30, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 720px) {
+      .form-grid, .form-grid.cols-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(5, 16, 30, 0.72);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-color);
+    }
+
+    .textarea.code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 220px;
+      resize: vertical;
+      tab-size: 2;
+      background: #040d1a;
+      color: #dbeafe;
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    /* Preset Gradient Grid */
+    .gradient-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .gradient-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .gradient-swatch {
+      height: 66px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-end;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .gradient-swatch:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .gradient-swatch.active {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(30, 180, 245, 0.35);
+    }
+
+    /* Tile Color Swatches */
+    .color-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .color-chip.active {
+      border-color: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--accent-color);
+    }
+
+    /* Widget Code Studio */
+    .template-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tpl-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .tpl-chip:hover {
+      background: rgba(30, 180, 245, 0.28);
+      border-color: var(--accent-color);
+    }
+
+    .code-preview-split {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .code-preview-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .code-tab {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+    }
+
+    .code-tab.active {
+      background: var(--accent-color);
+      color: #052239;
+      border-color: var(--accent-color);
+    }
+
+    .preview-box {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(155deg, rgba(16, 48, 80, 0.85), rgba(7, 22, 42, 0.96));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 260px;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .preview-iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: transparent;
+      min-height: 220px;
+    }
+
+    /* Buttons inside Modals */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn.primary {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #052239;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn.danger {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .btn.danger:hover {
+      background: rgba(220, 38, 38, 0.48);
+    }
+
+    .btn.active-toggle {
+      background: rgba(30, 180, 245, 0.24);
+      border-color: var(--accent-color);
+      color: #e0f2fe;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(3, 8, 18, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 85vw;
+      z-index: 71;
+      background: linear-gradient(180deg, rgba(10, 32, 58, 0.97), rgba(7, 20, 38, 0.99));
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      font-family: var(--font-sans);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .drawer-item:hover {
+      background: rgba(30, 180, 245, 0.2);
+      border-color: rgba(30, 180, 245, 0.4);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(30, 180, 245, 0.5);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(30, 180, 245, 0.08);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: rgba(30, 180, 245, 0.18);
+      border-color: #ffffff;
+    }
+
+    /* Apps / Files / Browser Inner Grids */
+    .app-launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 14px;
+    }
+
+    .app-icon-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .app-icon-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      border-color: var(--accent-color);
+    }
+
+    .app-glyph {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .app-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .note-card {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .emoji-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    .emoji-btn.active {
+      border-color: var(--accent-color);
+      background: rgba(30, 180, 245, 0.28);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: rgba(9, 28, 52, 0.96);
+      border: 1px solid rgba(30, 180, 245, 0.5);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .color-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wallpaper-gradient-fallback"></div>
+  <div class="wallpaper-base" id="wpBase"></div>
+  <div class="wallpaper-dim" id="wpDim"></div>
+  <div class="wallpaper-pattern" id="wpPattern"></div>
+
+  <!-- Slide Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="sideDrawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-weight:700;font-size:17px;">ANSEER book</div>
+      <button class="modal-close" id="closeDrawerBtn" aria-label="Close menu">&times;</button>
+    </div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.62);margin-bottom:8px;">Chromebook Launcher Studio</div>
+    <button class="drawer-item" data-drawer-action="apps">📱 Applications Launcher</button>
+    <button class="drawer-item" data-drawer-action="browser">🌐 Browser Hub</button>
+    <button class="drawer-item" data-drawer-action="files">📁 Files Manager</button>
+    <button class="drawer-item" data-drawer-action="add-widget">➕ Add Custom Widget</button>
+    <button class="drawer-item" data-drawer-action="add-page">📄 Add index.html Page</button>
+    <button class="drawer-item" data-drawer-action="wallpaper">🖼️ Wallpaper Studio</button>
+    <button class="drawer-item" data-drawer-action="fonts">Aa Font Studio</button>
+    <div style="height:1px;background:rgba(255,255,255,0.12);margin:6px 0;"></div>
+    <button class="drawer-item" data-drawer-action="export">💾 Export Backup (JSON)</button>
+    <button class="drawer-item" data-drawer-action="import">📂 Import Backup (JSON)</button>
+    <button class="drawer-item" data-drawer-action="reset" style="color:#fca5a5;">🔄 Reset Launcher</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <button class="icon-btn" id="menuBtn" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">ANSEER book</h1>
+          <div class="brand-subtitle">Chromebook Launcher Studio</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="pill-btn primary" id="openAddWidgetBtn">+ Add Widget</button>
+        <button class="pill-btn emerald" id="openAddPageBtn">+ Add Page</button>
+        <button class="pill-btn" id="openFontsBtn">Aa Fonts</button>
+        <button class="pill-btn" id="openWallpaperBtn">🖼️ Wallpaper</button>
+        <button class="pill-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Fullscreen</button>
+        <span class="status-pill"><span class="dot-live"></span> Local Ready</span>
+        <span class="battery-pill" id="batteryPill">🔋 --%</span>
+      </div>
+    </header>
+
+    <section class="hero-row">
+      <div class="clock-block">
+        <div class="greeting-line" id="greetingLine">GOOD MORNING • ANSEER BOOK</div>
+        <div class="clock-time" id="clockTime">00:00 AM</div>
+        <div class="clock-date" id="clockDate">Tuesday, December 29, 2026</div>
+      </div>
+
+      <div class="hero-meta">
+        <div class="segmented" role="group" aria-label="Tile size mode">
+          <button class="seg-btn active" data-layout="compact">Compact</button>
+          <button class="seg-btn" data-layout="large">Large</button>
+          <button class="seg-btn" data-layout="xl">XL</button>
+        </div>
+        <div class="stats-summary" id="statsSummary">5 Connected Pages • 1 Custom Widgets</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-bar">
+        <div class="section-title">HOME &amp; CONNECTED PAGES</div>
+        <div class="filter-pills" role="tablist">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="pages">Pages</button>
+          <button class="filter-pill" data-filter="widgets">My Widgets</button>
+        </div>
+      </div>
+
+      <div class="tile-grid mode-compact" id="tileGrid"></div>
+    </section>
+  </main>
+
+  <!-- 1. Add / Edit Widget Studio Modal -->
+  <div class="modal-backdrop" id="widgetModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title" id="widgetModalHeading">⚡ Add Custom Widget — വിഡ്ജറ്റ് സ്റ്റുഡിയോ</div>
+        <button class="modal-close" data-close="widgetModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Widget Title</label>
+            <input type="text" class="input" id="wTitle" placeholder="e.g. Quick Counter" />
+          </div>
+          <div class="field">
+            <label class="field-label">Widget Size</label>
+            <select class="select" id="wSize">
+              <option value="1x1">Compact (1×1)</option>
+              <option value="2x1">Wide (2×1)</option>
+              <option value="2x2" selected>Large (2×2)</option>
+              <option value="3x1">Banner (3×1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Widget Type</label>
+            <select class="select" id="wType">
+              <option value="code">Custom Code Widget (HTML/CSS/JS)</option>
+              <option value="link">Quick Link / Shortcut Tile</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Display Mode</label>
+            <select class="select" id="wDisplay">
+              <option value="inline">Live Inline on Home Screen</option>
+              <option value="modal">Open in Viewer Modal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" id="wLinkWrap" style="display:none;margin-bottom:14px;">
+          <label class="field-label">Target URL</label>
+          <input type="url" class="input" id="wUrl" placeholder="https://example.com" />
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label class="field-label">Tile Color / Gradient</label>
+          <div class="color-row" id="wColorRow"></div>
+        </div>
+
+        <div id="wCodeSection">
+          <div class="field" style="margin-bottom:6px;">
+            <label class="field-label">Starter Templates</label>
+          </div>
+          <div class="template-chips" id="wTemplateChips">
+            <button type="button" class="tpl-chip" data-tpl="counter">🔢 Quick Counter</button>
+            <button type="button" class="tpl-chip" data-tpl="note">📝 Sticky Note</button>
+            <button type="button" class="tpl-chip" data-tpl="calc">🧮 Mini Calculator</button>
+            <button type="button" class="tpl-chip" data-tpl="clock">🕒 Live Seconds Clock</button>
+            <button type="button" class="tpl-chip" data-tpl="goal">🎯 Goal Progress</button>
+            <button type="button" class="tpl-chip" data-tpl="custom">⚡ Custom HTML Widget</button>
+          </div>
+
+          <div class="code-preview-split">
+            <div>
+              <div class="code-tabs">
+                <button type="button" class="code-tab active" data-ctab="html">HTML</button>
+                <button type="button" class="code-tab" data-ctab="css">CSS</button>
+                <button type="button" class="code-tab" data-ctab="js">JavaScript</button>
+              </div>
+              <textarea class="textarea code" id="wCodeHtml" spellcheck="false"></textarea>
+              <textarea class="textarea code" id="wCodeCss" spellcheck="false" style="display:none;"></textarea>
+              <textarea class="textarea code" id="wCodeJs" spellcheck="false" style="display:none;"></textarea>
+            </div>
+            <div class="preview-box">
+              <div class="preview-head">
+                <span>LIVE PREVIEW</span>
+                <button type="button" class="btn" id="wRunPreviewBtn" style="padding:4px 10px;font-size:11px;">↻ Run</button>
+              </div>
+              <iframe class="preview-iframe" id="wPreviewFrame" sandbox="allow-scripts"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="saveWidgetBtn">Save Widget to Home</button>
+        <button class="btn danger" id="deleteWidgetInModalBtn" style="display:none;">Delete Widget</button>
+        <button class="btn" data-close="widgetModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Page (index.html) Modal -->
+  <div class="modal-backdrop" id="pageModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title" id="pageModalHeading">📄 Add Page — പുതിയ index.html പേജ്</div>
+        <button class="modal-close" data-close="pageModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="pageDropzone">
+          <div style="font-size:28px;margin-bottom:6px;">📂</div>
+          <div style="font-weight:700;font-size:14px;">Click or Drop your index.html / .html file here</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;">നിങ്ങളുടെ HTML ഫയൽ ഇവിടെ അപ്‌ലോഡ് ചെയ്യാം — ഹോം സ്ക്രീനിൽ പുതിയ ടൈൽ ആയി ഓപ്പൺ ആകും</div>
+          <input type="file" id="pageFileInput" accept=".html,.htm" style="display:none;" />
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label class="field-label">Page Title</label>
+            <input type="text" class="input" id="pTitle" placeholder="e.g. My Portfolio" />
+          </div>
+          <div class="field">
+            <label class="field-label">Subtitle</label>
+            <input type="text" class="input" id="pSubtitle" placeholder="Custom HTML page" />
+          </div>
+          <div class="field">
+            <label class="field-label">Badge Label</label>
+            <input type="text" class="input" id="pBadge" value="PAGE" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Tile Size</label>
+            <select class="select" id="pSize">
+              <option value="1x1" selected>Standard (1×1)</option>
+              <option value="2x1">Wide (2×1)</option>
+              <option value="2x2">Large (2×2)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Tile Color</label>
+            <div class="color-row" id="pColorRow"></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label class="field-label">Choose Icon</label>
+          <div class="emoji-picker" id="pEmojiRow"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>HTML Source Code (index.html)</span>
+            <span style="color:var(--accent-color);font-weight:500;">Editable directly</span>
+          </label>
+          <textarea class="textarea code" id="pHtmlCode" spellcheck="false" placeholder="<!DOCTYPE html>..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="savePageBtn">Save Page to Home</button>
+        <button class="btn" id="previewDraftPageBtn">👁 Preview Page</button>
+        <button class="btn danger" id="deletePageInModalBtn" style="display:none;">Delete Page</button>
+        <button class="btn" data-close="pageModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Wallpaper Studio Modal -->
+  <div class="modal-backdrop" id="wallpaperModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">🖼️ Wallpaper Studio — വാൾപേപ്പർ എഡിറ്റർ</div>
+        <button class="modal-close" data-close="wallpaperModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:rgba(255,255,255,0.85);">Preset Gradients</div>
+        <div class="gradient-grid" id="gradientGrid"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Upload Image (auto-compressed)</label>
+            <input type="file" class="input" id="wpUploadInput" accept="image/*" style="padding:7px;" />
+          </div>
+          <div class="field">
+            <label class="field-label">Or Paste Image URL</label>
+            <div style="display:flex;gap:8px;">
+              <input type="url" class="input" id="wpUrlInput" placeholder="https://..." />
+              <button class="btn primary" id="wpApplyUrlBtn" type="button">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label class="field-label"><span>Blur</span><span id="wpBlurVal">0px</span></label>
+            <input type="range" id="wpBlurRange" min="0" max="24" value="0" />
+          </div>
+          <div class="field">
+            <label class="field-label"><span>Brightness</span><span id="wpBrightVal">100%</span></label>
+            <input type="range" id="wpBrightRange" min="40" max="160" value="100" />
+          </div>
+          <div class="field">
+            <label class="field-label"><span>Saturation</span><span id="wpSatVal">105%</span></label>
+            <input type="range" id="wpSatRange" min="0" max="200" value="105" />
+          </div>
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label class="field-label"><span>Overlay Dim</span><span id="wpDimVal">22%</span></label>
+            <input type="range" id="wpDimRange" min="0" max="85" value="22" />
+          </div>
+          <div class="field">
+            <label class="field-label">Fit Mode</label>
+            <select class="select" id="wpFitSelect">
+              <option value="cover">cover</option>
+              <option value="contain">contain</option>
+              <option value="100% 100%">fill</option>
+              <option value="auto">auto</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Position</label>
+            <select class="select" id="wpPosSelect">
+              <option value="center">center</option>
+              <option value="top">top</option>
+              <option value="bottom">bottom</option>
+              <option value="left">left</option>
+              <option value="right">right</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn active-toggle" id="wpPatternToggleBtn">✓ Geometric Pattern On</button>
+        <button class="btn danger" id="wpResetBtn">Reset Wallpaper</button>
+        <button class="btn primary" data-close="wallpaperModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Aa Font Studio Modal -->
+  <div class="modal-backdrop" id="fontModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Aa Font Studio — ഫോണ്ട് എഡിറ്റർ</div>
+        <button class="modal-close" data-close="fontModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label">Font Family</label>
+            <select class="select" id="fFamily">
+              <option value='"Roboto Slab", "Noto Sans Malayalam", Georgia, serif'>Roboto Slab (Serif)</option>
+              <option value='"Inter", "Noto Sans Malayalam", sans-serif'>Inter (Sans)</option>
+              <option value='"Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif'>Plus Jakarta Sans</option>
+              <option value='"Poppins", "Noto Sans Malayalam", sans-serif'>Poppins</option>
+              <option value='"Manjari", "Noto Sans Malayalam", sans-serif'>Manjari (Malayalam)</option>
+              <option value='"Noto Sans Malayalam", "Inter", sans-serif'>Noto Sans Malayalam</option>
+              <option value='"Space Grotesk", "Noto Sans Malayalam", sans-serif'>Space Grotesk</option>
+              <option value='"JetBrains Mono", monospace'>JetBrains Mono</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Font Weight</label>
+            <select class="select" id="fWeight">
+              <option value="300">300</option>
+              <option value="400" selected>400</option>
+              <option value="500">500</option>
+              <option value="600">600</option>
+              <option value="700">700</option>
+              <option value="800">800</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid cols-3">
+          <div class="field">
+            <label class="field-label"><span>Global Font Scale</span><span id="fScaleVal">100%</span></label>
+            <input type="range" id="fScaleRange" min="80" max="130" value="100" />
+          </div>
+          <div class="field">
+            <label class="field-label"><span>Clock Size</span><span id="fClockVal">96px</span></label>
+            <input type="range" id="fClockRange" min="48" max="128" value="96" />
+          </div>
+          <div class="field">
+            <label class="field-label"><span>Widget Title Size</span><span id="fTitleVal">20px</span></label>
+            <input type="range" id="fTitleRange" min="14" max="30" value="20" />
+          </div>
+        </div>
+
+        <div class="field" style="max-width:300px;margin-bottom:14px;">
+          <label class="field-label"><span>Letter Spacing</span><span id="fSpaceVal">0px</span></label>
+          <input type="range" id="fSpaceRange" min="-1" max="5" step="0.5" value="0" />
+        </div>
+
+        <div class="form-grid" style="max-width:440px;">
+          <div class="field">
+            <label class="field-label">Text Color</label>
+            <input type="color" class="color-input" id="fTextColor" value="#ffffff" />
+          </div>
+          <div class="field">
+            <label class="field-label">Accent Color</label>
+            <input type="color" class="color-input" id="fAccentColor" value="#1eb4f5" />
+          </div>
+        </div>
+
+        <div style="margin-top:16px;font-size:12.5px;color:rgba(255,255,255,0.72);">
+          മാറ്റങ്ങൾ ഹോം സ്ക്രീനിൽ തത്സമയം കാണാനും ബ്രൗസറിൽ സേവ് ആകാനും തയ്യാറാക്കിയിരിക്കുന്നു.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="fontModal">Done</button>
+        <button class="btn" id="fResetBtn">Reset Fonts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Applications Launcher Modal -->
+  <div class="modal-backdrop" id="appsModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title">📱 Applications — ആപ്ലിക്കേഷൻസ്</div>
+        <button class="modal-close" data-close="appsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+          <input type="text" class="input" id="appSearchInput" placeholder="Search apps..." style="flex:1;min-width:200px;" />
+          <button class="btn primary" id="toggleAddAppFormBtn">+ Add App</button>
+        </div>
+
+        <div id="addAppForm" style="display:none;background:rgba(0,0,0,0.28);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);margin-bottom:14px;">
+          <div class="form-grid cols-3">
+            <input type="text" class="input" id="newAppName" placeholder="App Name (e.g. Canva)" />
+            <input type="url" class="input" id="newAppUrl" placeholder="https://..." />
+            <div style="display:flex;gap:8px;">
+              <input type="text" class="input" id="newAppIcon" value="🚀" style="width:60px;text-align:center;" />
+              <button class="btn primary" id="saveNewAppBtn" style="flex:1;">Save App</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-launcher-grid" id="appsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Files Manager Modal -->
+  <div class="modal-backdrop" id="filesModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title">📁 Files — ഫയലുകൾ</div>
+        <button class="modal-close" data-close="filesModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <button type="button" class="btn primary" id="openLocalFolderBtn">📂 Open Chromebook Folder</button>
+          <span id="localFolderStatus" style="font-size:12px;color:rgba(255,255,255,0.72);">Connect a real folder (Downloads, My files, etc.) via Chrome permission</span>
+        </div>
+        <div id="localFolderList" style="margin-bottom:12px;"></div>
+        <div class="dropzone" id="filesDropzone">
+          <div style="font-size:26px;margin-bottom:4px;">☁️</div>
+          <div style="font-weight:700;font-size:14px;">Upload Files (HTML, Images, Text, Code, JSON)</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:3px;">ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യാം — HTML ഫയലുകൾ ഒറ്റ ക്ലിക്കിൽ Home Page ആക്കാം</div>
+          <input type="file" id="filesInput" multiple style="display:none;" />
+        </div>
+        <div id="filesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Browser Hub Modal -->
+  <div class="modal-backdrop" id="browserModal">
+    <div class="modal-card fullscreen">
+      <div class="modal-head">
+        <div class="modal-title">🌐 Browser — ബ്രൗസർ</div>
+        <button class="modal-close" data-close="browserModal">&times;</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <form id="browserForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" class="input" id="browserUrlInput" placeholder="Enter URL (e.g. wikipedia.org) or search query..." style="flex:1;min-width:220px;" />
+          <button type="submit" class="btn primary">Go / Search</button>
+          <button type="button" class="btn" id="browserOpenTabBtn">Open External ↗</button>
+        </form>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="browserBookmarks"></div>
+        <div style="flex:1;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.16);background:#071324;display:flex;flex-direction:column;min-height:320px;">
+          <div style="padding:8px 12px;background:rgba(255,255,255,0.06);font-size:12px;color:rgba(255,255,255,0.78);display:flex;justify-content:space-between;align-items:center;">
+            <span id="browserStatusText">Ready — choose a bookmark or enter a URL.</span>
+            <span>Note: Some sites block embedded frames; use "Open External ↗".</span>
+          </div>
+          <iframe id="browserFrame" style="width:100%;flex:1;border:none;background:#ffffff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Code Vault Modal -->
+  <div class="modal-backdrop" id="codeVaultModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title">⌘ Code Vault — കോഡ് ലൈബ്രറി</div>
+        <button class="modal-close" data-close="codeVaultModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;" id="vaultFileTabs"></div>
+        <div class="code-preview-split">
+          <div>
+            <textarea class="textarea code" id="vaultCodeArea" style="min-height:320px;" spellcheck="false"></textarea>
+          </div>
+          <div class="preview-box" style="min-height:320px;">
+            <div class="preview-head">
+              <span>LIVE OUTPUT</span>
+              <button class="btn" id="vaultRunBtn" style="padding:4px 10px;font-size:11px;">↻ Run</button>
+            </div>
+            <iframe class="preview-iframe" id="vaultPreviewFrame" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="vaultPromotePageBtn">Add as Home Page</button>
+        <button class="btn" id="vaultDownloadBtn">Download .html</button>
+        <button class="btn" data-close="codeVaultModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Database / Notes Vault Modal -->
+  <div class="modal-backdrop" id="notesModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">🗄️ Database Vault — നോട്ട്സ് &amp; റെക്കോർഡുകൾ</div>
+        <button class="modal-close" data-close="notesModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <input type="text" class="input" id="noteTitleInput" placeholder="Title..." style="flex:1;min-width:160px;" />
+          <input type="text" class="input" id="noteBodyInput" placeholder="Write a quick note or record..." style="flex:2;min-width:220px;" />
+          <button class="btn primary" id="addNoteBtn">Save</button>
+        </div>
+        <div id="notesList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Fullscreen Custom HTML Page / Widget Viewer -->
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal-card fullscreen">
+      <div class="modal-head">
+        <div class="modal-title" id="viewerTitle">Viewer</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" id="viewerOpenTabBtn">Open in New Tab ↗</button>
+          <button class="btn" id="viewerEditBtn" style="display:none;">✎ Edit</button>
+          <button class="modal-close" data-close="viewerModal">&times;</button>
+        </div>
+      </div>
+      <iframe id="viewerIframe" style="width:100%;flex:1;border:none;background:#071324;" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "anseer_book_launcher_v1";
+
+      const TILE_COLORS = [
+        { id: "c-blue", label: "Blue", css: "linear-gradient(135deg,#00a3f5,#0078d4)" },
+        { id: "c-green", label: "Green", css: "linear-gradient(135deg,#10b981,#047857)" },
+        { id: "c-purple", label: "Purple", css: "linear-gradient(135deg,#8b5cf6,#6d28d9)" },
+        { id: "c-orange", label: "Orange", css: "linear-gradient(135deg,#f97316,#d94e07)" },
+        { id: "c-red", label: "Red", css: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+        { id: "c-pink", label: "Pink", css: "linear-gradient(135deg,#ec4899,#be185d)" },
+        { id: "c-teal", label: "Teal", css: "linear-gradient(135deg,#14b8a6,#0f766e)" },
+        { id: "c-slate", label: "Slate", css: "linear-gradient(135deg,#334155,#0f172a)" }
+      ];
+
+      const GRADIENT_PRESETS = [
+        { id: "lumia", name: "Lumia Blue", css: "linear-gradient(135deg, #0b2447 0%, #114b78 40%, #0d6da0 72%, #091d36 100%)" },
+        { id: "midnight", name: "Midnight Aurora", css: "linear-gradient(135deg, #0c1229 0%, #2a1f5d 52%, #0e4a6b 100%)" },
+        { id: "emerald", name: "Emerald Ocean", css: "linear-gradient(135deg, #052620 0%, #0a6d56 58%, #07383d 100%)" },
+        { id: "sunset", name: "Sunset Ember", css: "linear-gradient(135deg, #32122f 0%, #9b3719 56%, #d96b1f 100%)" },
+        { id: "cyber", name: "Cyber Violet", css: "linear-gradient(135deg, #1b0b38 0%, #5e2299 54%, #115e7c 100%)" },
+        { id: "teal", name: "Deep Teal", css: "linear-gradient(135deg, #052928 0%, #0d7a72 60%, #0a3c4a 100%)" },
+        { id: "carbon", name: "Carbon Slate", css: "linear-gradient(135deg, #111827 0%, #1f2937 55%, #090d16 100%)" },
+        { id: "amoled", name: "AMOLED Black", css: "linear-gradient(135deg, #000000 0%, #0a0a0f 100%)" }
+      ];
+
+      const PAGE_EMOJIS = ["📄", "🌐", "🚀", "🎮", "📚", "🛠️", "🎵", "📊", "💡", "⚡", "🎬", "📝"];
+
+      const WIDGET_TEMPLATES = {
+        counter: {
+          title: "Quick Counter",
+          html: `<div class="box"><div class="lbl">COUNTER</div><div id="num" class="val">0</div><div class="row"><button onclick="chg(-1)">−</button><button onclick="chg(0)">Reset</button><button class="p" onclick="chg(1)">+</button></div></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;background:transparent}.box{text-align:center}.lbl{font-size:10px;letter-spacing:.14em;opacity:.7}.val{font-size:42px;font-weight:800;margin:6px 0}.row{display:flex;gap:8px;justify-content:center}button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.p{background:#1eb4f5;color:#052239;border-color:#1eb4f5}`,
+          js: `let n=0;function chg(d){n=d===0?0:n+d;document.getElementById('num').textContent=n;}`
+        },
+        note: {
+          title: "Sticky Note",
+          html: `<div class="n"><div class="h">📝 QUICK NOTE</div><textarea id="t" placeholder="Type your note here..."></textarea></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;height:100vh;background:linear-gradient(135deg,#f59e0b,#d97706);color:#1f1600}.n{display:flex;flex-direction:column;height:100%;padding:12px;box-sizing:border-box}.h{font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}textarea{flex:1;background:rgba(255,255,255,.28);border:none;border-radius:8px;padding:10px;color:#1f1600;font-size:13px;resize:none;outline:none}`,
+          js: `const el=document.getElementById('t');el.value='Welcome to ANSEER book!';`
+        },
+        calc: {
+          title: "Mini Calculator",
+          html: `<div class="c"><input id="d" readonly value="0"/><div class="g"><button onclick="p('7')">7</button><button onclick="p('8')">8</button><button onclick="p('9')">9</button><button class="o" onclick="p('/')">÷</button><button onclick="p('4')">4</button><button onclick="p('5')">5</button><button onclick="p('6')">6</button><button class="o" onclick="p('*')">×</button><button onclick="p('1')">1</button><button onclick="p('2')">2</button><button onclick="p('3')">3</button><button class="o" onclick="p('-')">−</button><button onclick="clr()">C</button><button onclick="p('0')">0</button><button class="e" onclick="eq()">=</button><button class="o" onclick="p('+')">+</button></div></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;background:transparent;display:flex;align-items:center;justify-content:center;height:100vh;padding:8px;box-sizing:border-box}.c{width:100%;max-width:210px}input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:none;background:rgba(0,0,0,.38);color:#fff;font-size:18px;text-align:right;margin-bottom:6px}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}button{padding:7px;border:none;border-radius:7px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;cursor:pointer}button.o{background:rgba(30,180,245,.38)}button.e{background:#10b981}`,
+          js: `let e='';const d=document.getElementById('d');function p(v){e+=v;d.value=e;}function clr(){e='';d.value='0';}function eq(){try{e=String(Function('"use strict";return ('+e+')')());d.value=e;}catch{d.value='Err';e='';}}`
+        },
+        clock: {
+          title: "Live Seconds Clock",
+          html: `<div class="w"><div id="t" class="t">00:00:00</div><div id="d" class="d">Loading...</div></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;background:transparent;text-align:center}.t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.d{font-size:12px;opacity:.78;margin-top:4px}`,
+          js: `function u(){const now=new Date();document.getElementById('t').textContent=now.toLocaleTimeString();document.getElementById('d').textContent=now.toDateString();}u();setInterval(u,1000);`
+        },
+        goal: {
+          title: "Goal Progress",
+          html: `<div class="g"><div class="h"><span>Daily Target</span><span id="pv">65%</span></div><div class="bar"><div id="fill" class="fill" style="width:65%"></div></div><input type="range" min="0" max="100" value="65" oninput="upd(this.value)"/></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;padding:14px;box-sizing:border-box}.g{width:100%}.h{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}.bar{height:12px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;margin-bottom:12px}.fill{height:100%;background:linear-gradient(90deg,#1eb4f5,#10b981);transition:width .15s}input{width:100%}`,
+          js: `function upd(v){document.getElementById('pv').textContent=v+'%';document.getElementById('fill').style.width=v+'%';}`
+        },
+        custom: {
+          title: "Custom HTML Widget",
+          html: `<div class="card"><h3>Hello ANSEER book!</h3><p>Edit this HTML, CSS & JS to build any widget you want.</p></div>`,
+          css: `body{margin:0;font-family:system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center;background:transparent}.card{padding:16px}h3{margin:0 0 6px;color:#38bdf8;font-size:18px}p{margin:0;font-size:12.5px;opacity:.85}`,
+          js: `console.log("ANSEER book widget ready");`
+        }
+      };
+
+      const DEFAULT_APPS = [
+        { id: "a1", name: "Google Chrome", url: "https://www.google.com", icon: "🌐", bg: "#0284c7" },
+        { id: "a2", name: "Gmail", url: "https://mail.google.com", icon: "📧", bg: "#dc2626" },
+        { id: "a3", name: "Google Drive", url: "https://drive.google.com", icon: "🗂️", bg: "#059669" },
+        { id: "a4", name: "YouTube", url: "https://www.youtube.com", icon: "▶️", bg: "#e11d48" },
+        { id: "a5", name: "Google Docs", url: "https://docs.google.com", icon: "📝", bg: "#2563eb" },
+        { id: "a6", name: "Google Sheets", url: "https://sheets.google.com", icon: "📊", bg: "#16a34a" },
+        { id: "a7", name: "Calendar", url: "https://calendar.google.com", icon: "📅", bg: "#0ea5e9" },
+        { id: "a8", name: "Translate", url: "https://translate.google.com", icon: "🌍", bg: "#4f46e5" },
+        { id: "a9", name: "GitHub", url: "https://github.com", icon: "🐙", bg: "#1e293b" },
+        { id: "a10", name: "Maps", url: "https://maps.google.com", icon: "🗺️", bg: "#0d9488" },
+        { id: "a11", name: "Photos", url: "https://photos.google.com", icon: "🖼️", bg: "#d97706" },
+        { id: "a12", name: "Keep Notes", url: "https://keep.google.com", icon: "💡", bg: "#ca8a04" }
+      ];
+
+      const DEFAULT_VAULT_FILES = [
+        {
+          id: "vf1",
+          name: "welcome-page.html",
+          code: `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Welcome Page</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b2447,#0d6da0);color:#fff;font-family:system-ui,sans-serif;text-align:center}
+  .card{background:rgba(255,255,255,.12);padding:32px;border-radius:16px;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px)}
+  h1{margin:0 0 10px;font-size:28px}
+</style></head>
+<body><div class="card"><h1>Hello from ANSEER book!</h1><p>This is a sample page inside Code Vault.</p></div></body></html>`
+        },
+        {
+          id: "vf2",
+          name: "pomodoro-timer.html",
+          code: `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Focus Timer</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#fff;font-family:system-ui,sans-serif}
+  #t{font-size:64px;font-weight:800;margin-bottom:18px;font-variant-numeric:tabular-nums}
+  button{background:#1eb4f5;color:#052239;border:none;padding:10px 22px;border-radius:10px;font-weight:700;cursor:pointer;margin:0 6px}
+</style></head>
+<body><div id="t">25:00</div><div><button onclick="start()">Start</button><button onclick="reset()">Reset</button></div>
+<script>let s=1500,iv=null;const el=document.getElementById('t');function show(){el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}function start(){if(iv)return;iv=setInterval(()=>{if(s>0){s--;show();}},1000);}function reset(){clearInterval(iv);iv=null;s=1500;show();}<\/script></body></html>`
+        }
+      ];
+
+      function defaultState() {
+        return {
+          layout: "compact",
+          filter: "all",
+          wallpaper: {
+            presetId: "lumia",
+            customImage: "",
+            blur: 0,
+            brightness: 100,
+            saturation: 105,
+            dim: 22,
+            fit: "cover",
+            position: "center",
+            pattern: true
+          },
+          fonts: {
+            family: '"Roboto Slab", "Noto Sans Malayalam", Georgia, serif',
+            weight: "400",
+            scale: 100,
+            clockSize: 96,
+            titleSize: 20,
+            letterSpacing: 0,
+            textColor: "#ffffff",
+            accentColor: "#1eb4f5"
+          },
+          pages: [],
+          widgets: [
+            {
+              id: "w_starter_1",
+              title: "plyer",
+              size: "2x1",
+              type: "code",
+              display: "inline",
+              color: "c-slate",
+              url: "",
+              html: `<div style="display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 16px;font-family:system-ui,sans-serif;color:#fff;"><div><div style="font-size:11px;opacity:.7;letter-spacing:.1em;">QUICK LAUNCH</div><div style="font-size:15px;font-weight:700;">Ready to build widgets ⚡</div></div><button onclick="this.textContent=this.textContent==='▶ Play'?'⏸ Paused':'▶ Play'" style="background:#1eb4f5;color:#052239;border:none;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;">▶ Play</button></div>`,
+              css: `body{margin:0;height:100vh;background:transparent;}`,
+              js: ``
+            }
+          ],
+          apps: DEFAULT_APPS,
+          files: [],
+          bookmarks: [
+            { name: "Google", url: "https://www.google.com" },
+            { name: "Wikipedia", url: "https://en.wikipedia.org" },
+            { name: "YouTube", url: "https://www.youtube.com" },
+            { name: "GitHub", url: "https://github.com" },
+            { name: "MDN Docs", url: "https://developer.mozilla.org" }
+          ],
+          notes: [
+            { id: "n1", title: "Welcome to ANSEER book", body: "Click + Add Page to upload any index.html file, or + Add Widget to code custom live tiles." }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            wallpaper: { ...def.wallpaper, ...(parsed.wallpaper || {}) },
+            fonts: { ...def.fonts, ...(parsed.fonts || {}) },
+            pages: Array.isArray(parsed.pages) ? parsed.pages : def.pages,
+            widgets: Array.isArray(parsed.widgets) ? parsed.widgets : def.widgets,
+            apps: Array.isArray(parsed.apps) ? parsed.apps : def.apps,
+            files: Array.isArray(parsed.files) ? parsed.files : def.files,
+            bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : def.bookmarks,
+            notes: Array.isArray(parsed.notes) ? parsed.notes : def.notes
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let editingWidgetId = null;
+      let editingPageId = null;
+      let selectedWidgetColor = "c-blue";
+      let selectedPageColor = "c-teal";
+      let selectedPageEmoji = "📄";
+      let activeVaultId = DEFAULT_VAULT_FILES[0].id;
+      let currentViewerHtml = "";
+      let currentViewerEditCb = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast("Storage almost full — try a smaller image or HTML file.");
+        }
+      }
+
+      function toast(msg) {
+        const wrap = document.getElementById("toastWrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function escHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, s => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[s]));
+      }
+
+      function buildWidgetSrcdoc(html, css, js) {
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>${css || ""}</style></head><body>${html || ""}<script>${js || ""}<\/script></body></html>`;
+      }
+
+      // Apply Wallpaper & Fonts
+      function applyWallpaper() {
+        const wp = state.wallpaper;
+        const preset = GRADIENT_PRESETS.find(g => g.id === wp.presetId) || GRADIENT_PRESETS[0];
+        const root = document.documentElement.style;
+        root.setProperty("--wp-bg", preset.css);
+        root.setProperty("--wp-image", wp.customImage ? `url("${wp.customImage}")` : "none");
+        root.setProperty("--wp-blur", `${wp.blur}px`);
+        root.setProperty("--wp-brightness", `${wp.brightness}%`);
+        root.setProperty("--wp-saturation", `${wp.saturation}%`);
+        root.setProperty("--wp-dim", String(wp.dim / 100));
+        root.setProperty("--wp-fit", wp.fit);
+        root.setProperty("--wp-pos", wp.position);
+
+        const pat = document.getElementById("wpPattern");
+        pat.classList.toggle("hidden", !wp.pattern);
+        const toggleBtn = document.getElementById("wpPatternToggleBtn");
+        toggleBtn.textContent = wp.pattern ? "✓ Geometric Pattern On" : "Geometric Pattern Off";
+        toggleBtn.classList.toggle("active-toggle", wp.pattern);
+      }
+
+      function applyFonts() {
+        const f = state.fonts;
+        const root = document.documentElement.style;
+        root.setProperty("--font-family", f.family);
+        root.setProperty("--font-weight", f.weight);
+        root.setProperty("--font-scale", String(f.scale / 100));
+        root.setProperty("--clock-size", `${f.clockSize}px`);
+        root.setProperty("--widget-title-size", `${f.titleSize}px`);
+        root.setProperty("--letter-spacing", `${f.letterSpacing}px`);
+        root.setProperty("--text-color", f.textColor);
+        root.setProperty("--accent-color", f.accentColor);
+      }
+
+      // Live Clock & Greeting
+      function updateClock() {
+        const now = new Date();
+        const hours = now.getHours();
+        let greet = "GOOD MORNING";
+        if (hours >= 12 && hours < 17) greet = "GOOD AFTERNOON";
+        else if (hours >= 17 && hours < 21) greet = "GOOD EVENING";
+        else if (hours >= 21 || hours < 4) greet = "GOOD NIGHT";
+
+        document.getElementById("greetingLine").textContent = `${greet} • ANSEER BOOK`;
+        document.getElementById("clockTime").textContent = now.toLocaleTimeString("en-US", {
+          hour: "2-digit", minute: "2-digit", hour12: true
+        });
+        document.getElementById("clockDate").textContent = now.toLocaleDateString("en-US", {
+          weekday: "long", month: "long", day: "numeric", year: "numeric"
+        });
+      }
+
+      // Battery API (progressive enhancement)
+      if (navigator.getBattery) {
+        navigator.getBattery().then(b => {
+          const upd = () => {
+            const pct = Math.round(b.level * 100);
+            document.getElementById("batteryPill").textContent = `${b.charging ? "⚡" : "🔋"} ${pct}%`;
+          };
+          upd();
+          b.addEventListener("levelchange", upd);
+          b.addEventListener("chargingchange", upd);
+        }).catch(() => {
+          document.getElementById("batteryPill").textContent = "🔋 100%";
+        });
+      } else {
+        document.getElementById("batteryPill").textContent = "🔋 Ready";
+      }
+
+      // Size Mapping
+      function sizeClasses(size) {
+        if (size === "2x2") return "span-col-2 span-row-2";
+        if (size === "2x1") return "span-col-2 span-row-1";
+        if (size === "3x1") return "span-col-3 span-row-1";
+        return "span-col-1 span-row-1";
+      }
+
+      // Render Home Tile Grid
+      function renderGrid() {
+        const grid = document.getElementById("tileGrid");
+        grid.className = `tile-grid mode-${state.layout}`;
+
+        const coreTiles = [
+          {
+            id: "core-apps",
+            title: "Applications",
+            sub: "Chromebook apps & web launcher",
+            badge: "APPS",
+            color: "c-blue",
+            size: "2x2",
+            icon: `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+            action: () => openModal("appsModal")
+          },
+          {
+            id: "core-browser",
+            title: "Browser",
+            sub: "Web browser & quick bookmarks",
+            badge: "WEB",
+            color: "c-orange",
+            size: "1x1",
+            icon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+            action: () => openModal("browserModal")
+          },
+          {
+            id: "core-code",
+            title: "Code Vault",
+            sub: "Project code library & files",
+            badge: "VAULT",
+            color: "c-green",
+            size: "1x1",
+            icon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>`,
+            action: () => { renderVault(); openModal("codeVaultModal"); }
+          },
+          {
+            id: "core-db",
+            title: "Database Vault",
+            sub: "Saved notes & records",
+            badge: "DATA",
+            color: "c-purple",
+            size: "1x1",
+            icon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>`,
+            action: () => { renderNotes(); openModal("notesModal"); }
+          },
+          {
+            id: "core-files",
+            title: "Files",
+            sub: "Local files, HTML & media hub",
+            badge: "FILES",
+            color: "c-red",
+            size: "1x1",
+            icon: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+            action: () => { renderFiles(); openModal("filesModal"); }
+          }
+        ];
+
+        const totalPages = coreTiles.length + state.pages.length;
+        document.getElementById("statsSummary").textContent = `${totalPages} Connected Pages • ${state.widgets.length} Custom Widgets`;
+
+        grid.innerHTML = "";
+
+        // Show Pages
+        if (state.filter === "all" || state.filter === "pages") {
+          coreTiles.forEach(t => {
+            const el = document.createElement("div");
+            el.className = `metro-tile ${t.color} ${sizeClasses(t.size)}`;
+            el.innerHTML = `
+              <div class="tile-top">
+                <div class="tile-icon-wrap ${t.size === '2x2' ? 'large' : ''}">${t.icon}</div>
+                <span class="tile-badge">${escHtml(t.badge)}</span>
+              </div>
+              <div class="tile-bottom">
+                <div class="tile-title">${escHtml(t.title)}</div>
+                <div class="tile-sub">${escHtml(t.sub)}</div>
+              </div>
+            `;
+            el.addEventListener("click", t.action);
+            grid.appendChild(el);
+          });
+
+          // User Added index.html Pages
+          state.pages.forEach(p => {
+            const el = document.createElement("div");
+            el.className = `metro-tile ${p.color || "c-teal"} ${sizeClasses(p.size || "1x1")}`;
+            el.innerHTML = `
+              <div class="tile-hover-actions">
+                <button class="mini-act-btn" data-edit-page="${p.id}" title="Edit Page">✎</button>
+                <button class="mini-act-btn" data-del-page="${p.id}" title="Delete Page">🗑</button>
+              </div>
+              <div class="tile-top">
+                <div class="tile-icon-wrap ${p.size === '2x2' ? 'large' : ''}">${escHtml(p.icon || "📄")}</div>
+                <span class="tile-badge">${escHtml(p.badge || "PAGE")}</span>
+              </div>
+              <div class="tile-bottom">
+                <div class="tile-title">${escHtml(p.title)}</div>
+                <div class="tile-sub">${escHtml(p.subtitle || "Custom HTML page")}</div>
+              </div>
+            `;
+            el.addEventListener("click", (e) => {
+              if (e.target.closest("[data-edit-page]")) {
+                openPageModal(p.id);
+                return;
+              }
+              if (e.target.closest("[data-del-page]")) {
+                state.pages = state.pages.filter(x => x.id !== p.id);
+                saveState();
+                renderGrid();
+                toast("Page removed.");
+                return;
+              }
+              openHtmlViewer(p.title, p.html, () => openPageModal(p.id));
+            });
+            grid.appendChild(el);
+          });
+        }
+
+        // Show Custom Widgets
+        if (state.filter === "all" || state.filter === "widgets") {
+          state.widgets.forEach(w => {
+            if (w.type === "code" && w.display === "inline") {
+              const card = document.createElement("div");
+              card.className = `widget-tile ${sizeClasses(w.size || "2x1")}`;
+              card.innerHTML = `
+                <div class="widget-header">
+                  <div class="widget-header-title">⚡ ${escHtml(w.title)}</div>
+                  <div class="widget-header-actions">
+                    <button class="mini-act-btn" data-pop-widget="${w.id}" title="Expand">⤢</button>
+                    <button class="mini-act-btn" data-edit-widget="${w.id}" title="Edit">✎</button>
+                    <button class="mini-act-btn" data-del-widget="${w.id}" title="Delete">🗑</button>
+                  </div>
+                </div>
+                <iframe class="widget-iframe" sandbox="allow-scripts"></iframe>
+              `;
+              const iframe = card.querySelector("iframe");
+              iframe.srcdoc = buildWidgetSrcdoc(w.html, w.css, w.js);
+              card.querySelector("[data-edit-widget]").addEventListener("click", () => openWidgetModal(w.id));
+              card.querySelector("[data-pop-widget]").addEventListener("click", () => {
+                openHtmlViewer(w.title, buildWidgetSrcdoc(w.html, w.css, w.js), () => openWidgetModal(w.id));
+              });
+              card.querySelector("[data-del-widget]").addEventListener("click", () => {
+                state.widgets = state.widgets.filter(x => x.id !== w.id);
+                saveState();
+                renderGrid();
+                toast("Widget deleted.");
+              });
+              grid.appendChild(card);
+            } else {
+              const el = document.createElement("div");
+              el.className = `metro-tile ${w.color || "c-blue"} ${sizeClasses(w.size || "1x1")}`;
+              el.innerHTML = `
+                <div class="tile-hover-actions">
+                  <button class="mini-act-btn" data-edit-widget="${w.id}" title="Edit">✎</button>
+                  <button class="mini-act-btn" data-del-widget="${w.id}" title="Delete">🗑</button>
+                </div>
+                <div class="tile-top">
+                  <div class="tile-icon-wrap">⚡</div>
+                  <span class="tile-badge">${w.type === "link" ? "LINK" : "WIDGET"}</span>
+                </div>
+                <div class="tile-bottom">
+                  <div class="tile-title">${escHtml(w.title)}</div>
+                  <div class="tile-sub">${w.type === "link" ? escHtml(w.url || "Quick shortcut") : "Tap to open widget"}</div>
+                </div>
+              `;
+              el.addEventListener("click", (e) => {
+                if (e.target.closest("[data-edit-widget]")) {
+                  openWidgetModal(w.id);
+                  return;
+                }
+                if (e.target.closest("[data-del-widget]")) {
+                  state.widgets = state.widgets.filter(x => x.id !== w.id);
+                  saveState();
+                  renderGrid();
+                  toast("Widget deleted.");
+                  return;
+                }
+                if (w.type === "link" && w.url) {
+                  window.open(w.url, "_blank", "noopener");
+                } else {
+                  openHtmlViewer(w.title, buildWidgetSrcdoc(w.html, w.css, w.js), () => openWidgetModal(w.id));
+                }
+              });
+              grid.appendChild(el);
+            }
+          });
+        }
+
+        // Quick Add Slot Tiles
+        const addW = document.createElement("button");
+        addW.className = "add-slot-tile span-col-1 span-row-1";
+        addW.innerHTML = `<span class="add-slot-plus">+</span><span>Add Widget</span>`;
+        addW.addEventListener("click", () => openWidgetModal(null));
+        grid.appendChild(addW);
+
+        const addP = document.createElement("button");
+        addP.className = "add-slot-tile span-col-1 span-row-1";
+        addP.innerHTML = `<span class="add-slot-plus">+</span><span>Add Page</span>`;
+        addP.addEventListener("click", () => openPageModal(null));
+        grid.appendChild(addP);
+      }
+
+      // Modal Helpers
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", (e) => {
+          if (e.target === bd) bd.classList.remove("open");
+        });
+      });
+
+      // Fullscreen Viewer
+      function openHtmlViewer(title, htmlContent, onEdit) {
+        currentViewerHtml = htmlContent || "<h2 style='color:white;font-family:sans-serif;padding:24px;'>Empty page</h2>";
+        currentViewerEditCb = onEdit || null;
+        document.getElementById("viewerTitle").textContent = title;
+        document.getElementById("viewerIframe").srcdoc = currentViewerHtml;
+        const editBtn = document.getElementById("viewerEditBtn");
+        editBtn.style.display = onEdit ? "inline-flex" : "none";
+        openModal("viewerModal");
+      }
+
+      document.getElementById("viewerEditBtn").addEventListener("click", () => {
+        closeModal("viewerModal");
+        if (currentViewerEditCb) currentViewerEditCb();
+      });
+
+      document.getElementById("viewerOpenTabBtn").addEventListener("click", () => {
+        const blob = new Blob([currentViewerHtml], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        window.open(url, "_blank", "noopener");
+      });
+
+      // Render Color Swatches
+      function renderColorRow(containerId, current, onPick) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        TILE_COLORS.forEach(c => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `color-chip ${c.id === current ? "active" : ""}`;
+          b.style.background = c.css;
+          b.title = c.label;
+          b.addEventListener("click", () => {
+            onPick(c.id);
+            renderColorRow(containerId, c.id, onPick);
+          });
+          el.appendChild(b);
+        });
+      }
+
+      // 1. Widget Studio Logic
+      function openWidgetModal(id) {
+        editingWidgetId = id || null;
+        const delBtn = document.getElementById("deleteWidgetInModalBtn");
+        if (editingWidgetId) {
+          const w = state.widgets.find(x => x.id === editingWidgetId);
+          if (!w) return;
+          document.getElementById("widgetModalHeading").textContent = `✎ Edit Widget — ${w.title}`;
+          document.getElementById("wTitle").value = w.title;
+          document.getElementById("wSize").value = w.size || "2x2";
+          document.getElementById("wType").value = w.type || "code";
+          document.getElementById("wDisplay").value = w.display || "inline";
+          document.getElementById("wUrl").value = w.url || "";
+          document.getElementById("wCodeHtml").value = w.html || "";
+          document.getElementById("wCodeCss").value = w.css || "";
+          document.getElementById("wCodeJs").value = w.js || "";
+          selectedWidgetColor = w.color || "c-blue";
+          delBtn.style.display = "inline-flex";
+        } else {
+          const tpl = WIDGET_TEMPLATES.custom;
+          document.getElementById("widgetModalHeading").textContent = "⚡ Add Custom Widget — വിഡ്ജറ്റ് സ്റ്റുഡിയോ";
+          document.getElementById("wTitle").value = "My Custom Widget";
+          document.getElementById("wSize").value = "2x2";
+          document.getElementById("wType").value = "code";
+          document.getElementById("wDisplay").value = "inline";
+          document.getElementById("wUrl").value = "";
+          document.getElementById("wCodeHtml").value = tpl.html;
+          document.getElementById("wCodeCss").value = tpl.css;
+          document.getElementById("wCodeJs").value = tpl.js;
+          selectedWidgetColor = "c-blue";
+          delBtn.style.display = "none";
+        }
+        syncWidgetTypeUI();
+        renderColorRow("wColorRow", selectedWidgetColor, id => selectedWidgetColor = id);
+        runWidgetPreview();
+        openModal("widgetModal");
+      }
+
+      function syncWidgetTypeUI() {
+        const isCode = document.getElementById("wType").value === "code";
+        document.getElementById("wCodeSection").style.display = isCode ? "block" : "none";
+        document.getElementById("wLinkWrap").style.display = isCode ? "none" : "flex";
+      }
+
+      function runWidgetPreview() {
+        const src = buildWidgetSrcdoc(
+          document.getElementById("wCodeHtml").value,
+          document.getElementById("wCodeCss").value,
+          document.getElementById("wCodeJs").value
+        );
+        document.getElementById("wPreviewFrame").srcdoc = src;
+      }
+
+      document.getElementById("wType").addEventListener("change", syncWidgetTypeUI);
+      document.getElementById("wRunPreviewBtn").addEventListener("click", runWidgetPreview);
+
+      document.querySelectorAll("[data-ctab]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-ctab]").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const which = tab.dataset.ctab;
+          document.getElementById("wCodeHtml").style.display = which === "html" ? "block" : "none";
+          document.getElementById("wCodeCss").style.display = which === "css" ? "block" : "none";
+          document.getElementById("wCodeJs").style.display = which === "js" ? "block" : "none";
+        });
+      });
+
+      document.querySelectorAll("[data-tpl]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tpl = WIDGET_TEMPLATES[btn.dataset.tpl];
+          if (!tpl) return;
+          document.getElementById("wTitle").value = tpl.title;
+          document.getElementById("wCodeHtml").value = tpl.html;
+          document.getElementById("wCodeCss").value = tpl.css;
+          document.getElementById("wCodeJs").value = tpl.js;
+          runWidgetPreview();
+        });
+      });
+
+      document.getElementById("saveWidgetBtn").addEventListener("click", () => {
+        const title = document.getElementById("wTitle").value.trim() || "Untitled Widget";
+        const data = {
+          id: editingWidgetId || `w_${Date.now()}`,
+          title,
+          size: document.getElementById("wSize").value,
+          type: document.getElementById("wType").value,
+          display: document.getElementById("wDisplay").value,
+          url: document.getElementById("wUrl").value.trim(),
+          color: selectedWidgetColor,
+          html: document.getElementById("wCodeHtml").value,
+          css: document.getElementById("wCodeCss").value,
+          js: document.getElementById("wCodeJs").value
+        };
+        if (editingWidgetId) {
+          state.widgets = state.widgets.map(w => w.id === editingWidgetId ? data : w);
+          toast(`Updated "${title}"`);
+        } else {
+          state.widgets.push(data);
+          toast(`Added "${title}" to home screen!`);
+        }
+        saveState();
+        renderGrid();
+        closeModal("widgetModal");
+      });
+
+      document.getElementById("deleteWidgetInModalBtn").addEventListener("click", () => {
+        if (!editingWidgetId) return;
+        state.widgets = state.widgets.filter(w => w.id !== editingWidgetId);
+        saveState();
+        renderGrid();
+        closeModal("widgetModal");
+        toast("Widget deleted.");
+      });
+
+      // 2. Add Page (index.html) Logic
+      function renderPageEmojis() {
+        const row = document.getElementById("pEmojiRow");
+        row.innerHTML = "";
+        PAGE_EMOJIS.forEach(em => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `emoji-btn ${em === selectedPageEmoji ? "active" : ""}`;
+          b.textContent = em;
+          b.addEventListener("click", () => {
+            selectedPageEmoji = em;
+            renderPageEmojis();
+          });
+          row.appendChild(b);
+        });
+      }
+
+      function openPageModal(id, prefill) {
+        editingPageId = id || null;
+        const delBtn = document.getElementById("deletePageInModalBtn");
+        if (editingPageId) {
+          const p = state.pages.find(x => x.id === editingPageId);
+          if (!p) return;
+          document.getElementById("pageModalHeading").textContent = `✎ Edit Page — ${p.title}`;
+          document.getElementById("pTitle").value = p.title;
+          document.getElementById("pSubtitle").value = p.subtitle || "";
+          document.getElementById("pBadge").value = p.badge || "PAGE";
+          document.getElementById("pSize").value = p.size || "1x1";
+          document.getElementById("pHtmlCode").value = p.html || "";
+          selectedPageColor = p.color || "c-teal";
+          selectedPageEmoji = p.icon || "📄";
+          delBtn.style.display = "inline-flex";
+        } else {
+          document.getElementById("pageModalHeading").textContent = "📄 Add Page — പുതിയ index.html പേജ്";
+          document.getElementById("pTitle").value = prefill?.title || "";
+          document.getElementById("pSubtitle").value = prefill?.subtitle || "Custom HTML page";
+          document.getElementById("pBadge").value = "PAGE";
+          document.getElementById("pSize").value = "1x1";
+          document.getElementById("pHtmlCode").value = prefill?.html || DEFAULT_VAULT_FILES[0].code;
+          selectedPageColor = "c-teal";
+          selectedPageEmoji = "📄";
+          delBtn.style.display = "none";
+        }
+        renderColorRow("pColorRow", selectedPageColor, c => selectedPageColor = c);
+        renderPageEmojis();
+        openModal("pageModal");
+      }
+
+      function handleHtmlFileUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const content = String(reader.result || "");
+          document.getElementById("pHtmlCode").value = content;
+          if (!document.getElementById("pTitle").value.trim()) {
+            const match = content.match(/<title[^>]*>([^<]+)<\/title>/i);
+            document.getElementById("pTitle").value = match ? match[1].trim() : file.name.replace(/\.html?$/i, "");
+          }
+          document.getElementById("pSubtitle").value = file.name;
+          toast(`Loaded ${file.name}`);
+        };
+        reader.readAsText(file);
+      }
+
+      const pageDz = document.getElementById("pageDropzone");
+      const pageFi = document.getElementById("pageFileInput");
+      pageDz.addEventListener("click", () => pageFi.click());
+      pageFi.addEventListener("change", e => handleHtmlFileUpload(e.target.files[0]));
+      pageDz.addEventListener("dragover", e => { e.preventDefault(); pageDz.classList.add("dragover"); });
+      pageDz.addEventListener("dragleave", () => pageDz.classList.remove("dragover"));
+      pageDz.addEventListener("drop", e => {
+        e.preventDefault();
+        pageDz.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) handleHtmlFileUpload(e.dataTransfer.files[0]);
+      });
+
+      document.getElementById("previewDraftPageBtn").addEventListener("click", () => {
+        openHtmlViewer(
+          document.getElementById("pTitle").value.trim() || "Draft Page",
+          document.getElementById("pHtmlCode").value,
+          null
+        );
+      });
+
+      document.getElementById("savePageBtn").addEventListener("click", () => {
+        const title = document.getElementById("pTitle").value.trim() || "New Page";
+        const pData = {
+          id: editingPageId || `p_${Date.now()}`,
+          title,
+          subtitle: document.getElementById("pSubtitle").value.trim() || "Custom HTML page",
+          badge: (document.getElementById("pBadge").value.trim() || "PAGE").toUpperCase(),
+          size: document.getElementById("pSize").value,
+          color: selectedPageColor,
+          icon: selectedPageEmoji,
+          html: document.getElementById("pHtmlCode").value
+        };
+        if (editingPageId) {
+          state.pages = state.pages.map(x => x.id === editingPageId ? pData : x);
+          toast(`Updated page "${title}"`);
+        } else {
+          state.pages.push(pData);
+          toast(`Page "${title}" added to home!`);
+        }
+        saveState();
+        renderGrid();
+        closeModal("pageModal");
+      });
+
+      document.getElementById("deletePageInModalBtn").addEventListener("click", () => {
+        if (!editingPageId) return;
+        state.pages = state.pages.filter(x => x.id !== editingPageId);
+        saveState();
+        renderGrid();
+        closeModal("pageModal");
+        toast("Page deleted.");
+      });
+
+      // 3. Wallpaper Studio Logic
+      function renderWallpaperStudio() {
+        const grid = document.getElementById("gradientGrid");
+        grid.innerHTML = "";
+        GRADIENT_PRESETS.forEach(g => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `gradient-swatch ${state.wallpaper.presetId === g.id && !state.wallpaper.customImage ? "active" : ""}`;
+          b.style.background = g.css;
+          b.textContent = g.name;
+          b.addEventListener("click", () => {
+            state.wallpaper.presetId = g.id;
+            state.wallpaper.customImage = "";
+            applyWallpaper();
+            saveState();
+            renderWallpaperStudio();
+          });
+          grid.appendChild(b);
+        });
+        document.getElementById("wpBlurRange").value = state.wallpaper.blur;
+        document.getElementById("wpBlurVal").textContent = `${state.wallpaper.blur}px`;
+        document.getElementById("wpBrightRange").value = state.wallpaper.brightness;
+        document.getElementById("wpBrightVal").textContent = `${state.wallpaper.brightness}%`;
+        document.getElementById("wpSatRange").value = state.wallpaper.saturation;
+        document.getElementById("wpSatVal").textContent = `${state.wallpaper.saturation}%`;
+        document.getElementById("wpDimRange").value = state.wallpaper.dim;
+        document.getElementById("wpDimVal").textContent = `${state.wallpaper.dim}%`;
+        document.getElementById("wpFitSelect").value = state.wallpaper.fit;
+        document.getElementById("wpPosSelect").value = state.wallpaper.position;
+      }
+
+      document.getElementById("wpUploadInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 1440;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.wallpaper.customImage = canvas.toDataURL("image/jpeg", 0.78);
+            applyWallpaper();
+            saveState();
+            renderWallpaperStudio();
+            toast("Wallpaper applied!");
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("wpApplyUrlBtn").addEventListener("click", () => {
+        const url = document.getElementById("wpUrlInput").value.trim();
+        if (!url) return;
+        state.wallpaper.customImage = url;
+        applyWallpaper();
+        saveState();
+        renderWallpaperStudio();
+        toast("Wallpaper URL applied!");
+      });
+
+      [
+        ["wpBlurRange", "blur", "wpBlurVal", "px"],
+        ["wpBrightRange", "brightness", "wpBrightVal", "%"],
+        ["wpSatRange", "saturation", "wpSatVal", "%"],
+        ["wpDimRange", "dim", "wpDimVal", "%"]
+      ].forEach(([id, key, labelId, unit]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          const v = Number(e.target.value);
+          state.wallpaper[key] = v;
+          document.getElementById(labelId).textContent = `${v}${unit}`;
+          applyWallpaper();
+          saveState();
+        });
+      });
+
+      document.getElementById("wpFitSelect").addEventListener("change", e => {
+        state.wallpaper.fit = e.target.value;
+        applyWallpaper();
+        saveState();
+      });
+      document.getElementById("wpPosSelect").addEventListener("change", e => {
+        state.wallpaper.position = e.target.value;
+        applyWallpaper();
+        saveState();
+      });
+      document.getElementById("wpPatternToggleBtn").addEventListener("click", () => {
+        state.wallpaper.pattern = !state.wallpaper.pattern;
+        applyWallpaper();
+        saveState();
+      });
+      document.getElementById("wpResetBtn").addEventListener("click", () => {
+        state.wallpaper = defaultState().wallpaper;
+        applyWallpaper();
+        saveState();
+        renderWallpaperStudio();
+        toast("Wallpaper reset.");
+      });
+
+      // 4. Font Studio Logic
+      function renderFontStudio() {
+        const f = state.fonts;
+        document.getElementById("fFamily").value = f.family;
+        document.getElementById("fWeight").value = f.weight;
+        document.getElementById("fScaleRange").value = f.scale;
+        document.getElementById("fScaleVal").textContent = `${f.scale}%`;
+        document.getElementById("fClockRange").value = f.clockSize;
+        document.getElementById("fClockVal").textContent = `${f.clockSize}px`;
+        document.getElementById("fTitleRange").value = f.titleSize;
+        document.getElementById("fTitleVal").textContent = `${f.titleSize}px`;
+        document.getElementById("fSpaceRange").value = f.letterSpacing;
+        document.getElementById("fSpaceVal").textContent = `${f.letterSpacing}px`;
+        document.getElementById("fTextColor").value = f.textColor;
+        document.getElementById("fAccentColor").value = f.accentColor;
+      }
+
+      document.getElementById("fFamily").addEventListener("change", e => {
+        state.fonts.family = e.target.value; applyFonts(); saveState();
+      });
+      document.getElementById("fWeight").addEventListener("change", e => {
+        state.fonts.weight = e.target.value; applyFonts(); saveState();
+      });
+      [
+        ["fScaleRange", "scale", "fScaleVal", "%"],
+        ["fClockRange", "clockSize", "fClockVal", "px"],
+        ["fTitleRange", "titleSize", "fTitleVal", "px"],
+        ["fSpaceRange", "letterSpacing", "fSpaceVal", "px"]
+      ].forEach(([id, key, labelId, unit]) => {
+        document.getElementById(id).addEventListener("input", e => {
+          const v = Number(e.target.value);
+          state.fonts[key] = v;
+          document.getElementById(labelId).textContent = `${v}${unit}`;
+          applyFonts();
+          saveState();
+        });
+      });
+      document.getElementById("fTextColor").addEventListener("input", e => {
+        state.fonts.textColor = e.target.value; applyFonts(); saveState();
+      });
+      document.getElementById("fAccentColor").addEventListener("input", e => {
+        state.fonts.accentColor = e.target.value; applyFonts(); saveState();
+      });
+      document.getElementById("fResetBtn").addEventListener("click", () => {
+        state.fonts = defaultState().fonts; applyFonts(); saveState(); renderFontStudio();
+        toast("Fonts reset.");
+      });
+
+      // 5. Applications Drawer Logic
+      function getNativeAppsList() {
+        try {
+          if (window.AnseerAndroid && typeof window.AnseerAndroid.getInstalledApps === "function") {
+            const parsed = JSON.parse(window.AnseerAndroid.getInstalledApps());
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      function renderApps() {
+        const q = document.getElementById("appSearchInput").value.trim().toLowerCase();
+        const grid = document.getElementById("appsGrid");
+        grid.innerHTML = "";
+
+        const nativeApps = getNativeAppsList();
+        if (nativeApps && nativeApps.length) {
+          nativeApps
+            .filter(a => (a.name || "").toLowerCase().includes(q) || (a.packageName || "").toLowerCase().includes(q))
+            .forEach(app => {
+              const card = document.createElement("div");
+              card.className = "app-icon-card";
+              card.title = app.packageName || "";
+              const iconMarkup = app.icon
+                ? `<img src="data:image/png;base64,${app.icon}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" />`
+                : `<div class="app-glyph" style="background:#0284c7">📱</div>`;
+              card.innerHTML = `
+                ${iconMarkup}
+                <div class="app-name">${escHtml(app.name)}</div>
+              `;
+              card.addEventListener("click", () => {
+                if (window.AnseerAndroid && window.AnseerAndroid.launchApp) {
+                  window.AnseerAndroid.launchApp(app.packageName);
+                }
+              });
+              grid.appendChild(card);
+            });
+          return;
+        }
+
+        state.apps.filter(a => a.name.toLowerCase().includes(q)).forEach(app => {
+          const card = document.createElement("div");
+          card.className = "app-icon-card";
+          card.innerHTML = `
+            <div class="app-glyph" style="background:${escHtml(app.bg || '#0284c7')}">${escHtml(app.icon || '🚀')}</div>
+            <div class="app-name">${escHtml(app.name)}</div>
+          `;
+          card.addEventListener("click", () => window.open(app.url, "_blank", "noopener"));
+          grid.appendChild(card);
+        });
+      }
+      document.getElementById("appSearchInput").addEventListener("input", renderApps);
+      document.getElementById("toggleAddAppFormBtn").addEventListener("click", () => {
+        const f = document.getElementById("addAppForm");
+        f.style.display = f.style.display === "none" ? "block" : "none";
+      });
+      document.getElementById("saveNewAppBtn").addEventListener("click", () => {
+        const name = document.getElementById("newAppName").value.trim();
+        let url = document.getElementById("newAppUrl").value.trim();
+        if (!name || !url) return toast("Enter app name and URL.");
+        if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+        state.apps.push({
+          id: `app_${Date.now()}`,
+          name,
+          url,
+          icon: document.getElementById("newAppIcon").value.trim() || "🚀",
+          bg: "#0ea5e9"
+        });
+        saveState();
+        document.getElementById("newAppName").value = "";
+        document.getElementById("newAppUrl").value = "";
+        document.getElementById("addAppForm").style.display = "none";
+        renderApps();
+        toast(`Added ${name}`);
+      });
+
+      // 6. Files Manager Logic
+      function renderFiles() {
+        const list = document.getElementById("filesList");
+        if (!state.files.length) {
+          list.innerHTML = `<div style="text-align:center;padding:28px;color:rgba(255,255,255,0.62);font-size:13.5px;">No uploaded files yet. Drop HTML, image, or text files above.</div>`;
+          return;
+        }
+        list.innerHTML = "";
+        state.files.forEach(f => {
+          const isHtml = /\.html?$/i.test(f.name);
+          const isImg = /^image\//.test(f.type);
+          const row = document.createElement("div");
+          row.className = "file-row";
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span style="font-size:22px;">${isHtml ? "🌐" : isImg ? "🖼️" : "📄"}</span>
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">${escHtml(f.name)}</div>
+                <div style="font-size:11.5px;color:rgba(255,255,255,0.62);">${Math.max(1, Math.round((f.size || 0) / 1024))} KB</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${isHtml ? `<button class="btn primary" data-promote="${f.id}" style="padding:6px 10px;font-size:12px;">+ Add as Page</button>` : ""}
+              <button class="btn" data-open-file="${f.id}" style="padding:6px 10px;font-size:12px;">Open</button>
+              <button class="btn danger" data-del-file="${f.id}" style="padding:6px 10px;font-size:12px;">Delete</button>
+            </div>
+          `;
+          row.querySelector("[data-del-file]").addEventListener("click", () => {
+            state.files = state.files.filter(x => x.id !== f.id);
+            saveState();
+            renderFiles();
+          });
+          row.querySelector("[data-open-file]").addEventListener("click", () => {
+            if (isHtml) {
+              openHtmlViewer(f.name, f.content, null);
+            } else if (isImg) {
+              openHtmlViewer(f.name, `<body style="margin:0;background:#071324;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${f.content}" style="max-width:96%;max-height:94vh;border-radius:10px;"/></body>`, null);
+            } else {
+              openHtmlViewer(f.name, `<body style="margin:0;padding:24px;background:#071324;color:#e2e8f0;font-family:monospace;white-space:pre-wrap;">${escHtml(f.content)}</body>`, null);
+            }
+          });
+          const prom = row.querySelector("[data-promote]");
+          if (prom) {
+            prom.addEventListener("click", () => {
+              closeModal("filesModal");
+              openPageModal(null, { title: f.name.replace(/\.html?$/i, ""), subtitle: f.name, html: f.content });
+            });
+          }
+          list.appendChild(row);
+        });
+      }
+
+      function addUploadedFiles(fileList) {
+        Array.from(fileList).forEach(file => {
+          const reader = new FileReader();
+          const isImg = /^image\//.test(file.type);
+          reader.onload = () => {
+            state.files.unshift({
+              id: `f_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              name: file.name,
+              type: file.type,
+              size: file.size,
+              content: String(reader.result || "")
+            });
+            saveState();
+            renderFiles();
+            toast(`Uploaded ${file.name}`);
+          };
+          if (isImg) reader.readAsDataURL(file);
+          else reader.readAsText(file);
+        });
+      }
+
+      const fDz = document.getElementById("filesDropzone");
+      const fIn = document.getElementById("filesInput");
+      fDz.addEventListener("click", () => fIn.click());
+      fIn.addEventListener("change", e => addUploadedFiles(e.target.files));
+      fDz.addEventListener("dragover", e => { e.preventDefault(); fDz.classList.add("dragover"); });
+      fDz.addEventListener("dragleave", () => fDz.classList.remove("dragover"));
+      fDz.addEventListener("drop", e => {
+        e.preventDefault();
+        fDz.classList.remove("dragover");
+        addUploadedFiles(e.dataTransfer.files);
+      });
+
+      // Real Chromebook Folder Access (File System Access API)
+      document.getElementById("openLocalFolderBtn").addEventListener("click", async () => {
+        const statusEl = document.getElementById("localFolderStatus");
+        const listEl = document.getElementById("localFolderList");
+        if (!("showDirectoryPicker" in window)) {
+          statusEl.textContent = "Open this HTML file directly in Chrome (or install as PWA) to connect real folders.";
+          toast("Open directly in Chrome to access Chromebook folders.");
+          return;
+        }
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: "read" });
+          statusEl.textContent = `Connected folder: ${dirHandle.name}`;
+          listEl.innerHTML = "";
+          const entries = [];
+          for await (const entry of dirHandle.values()) {
+            entries.push(entry);
+          }
+          entries.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+          if (!entries.length) {
+            listEl.innerHTML = `<div style="font-size:12.5px;color:rgba(255,255,255,0.65);padding:8px 0;">Folder "${escHtml(dirHandle.name)}" is empty.</div>`;
+            return;
+          }
+          entries.forEach(entry => {
+            const isDir = entry.kind === "directory";
+            const isHtml = !isDir && /\.html?$/i.test(entry.name);
+            const row = document.createElement("div");
+            row.className = "file-row";
+            row.style.borderColor = "rgba(30,180,245,0.35)";
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="font-size:20px;">${isDir ? "📁" : isHtml ? "🌐" : "📄"}</span>
+                <div>
+                  <div style="font-weight:600;font-size:13.5px;">${escHtml(entry.name)}</div>
+                  <div style="font-size:11px;color:rgba(125,211,252,0.85);">Chromebook ${isDir ? "Folder" : "File"}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${!isDir ? `<button type="button" class="btn" data-read-local style="padding:6px 10px;font-size:12px;">Open</button>` : ""}
+                ${isHtml ? `<button type="button" class="btn primary" data-promote-local style="padding:6px 10px;font-size:12px;">+ Add as Page</button>` : ""}
+              </div>
+            `;
+            const readBtn = row.querySelector("[data-read-local]");
+            if (readBtn) {
+              readBtn.addEventListener("click", async () => {
+                const file = await entry.getFile();
+                if (/^image\//.test(file.type)) {
+                  const url = URL.createObjectURL(file);
+                  openHtmlViewer(file.name, `<body style="margin:0;background:#071324;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${url}" style="max-width:96%;max-height:94vh;border-radius:10px;"/></body>`, null);
+                } else if (/\.html?$/i.test(file.name)) {
+                  const text = await file.text();
+                  openHtmlViewer(file.name, text, null);
+                } else {
+                  const text = await file.text();
+                  openHtmlViewer(file.name, `<body style="margin:0;padding:24px;background:#071324;color:#e2e8f0;font-family:monospace;white-space:pre-wrap;">${escHtml(text)}</body>`, null);
+                }
+              });
+            }
+            const promBtn = row.querySelector("[data-promote-local]");
+            if (promBtn) {
+              promBtn.addEventListener("click", async () => {
+                const file = await entry.getFile();
+                const text = await file.text();
+                closeModal("filesModal");
+                openPageModal(null, { title: file.name.replace(/\.html?$/i, ""), subtitle: file.name, html: text });
+              });
+            }
+            listEl.appendChild(row);
+          });
+          toast(`Opened folder "${dirHandle.name}" (${entries.length} items)`);
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            statusEl.textContent = "Folder permission unavailable in this preview — open the downloaded HTML directly in Chrome.";
+          }
+        }
+      });
+
+      // 7. Browser Hub Logic
+      function renderBookmarks() {
+        const box = document.getElementById("browserBookmarks");
+        box.innerHTML = "";
+        state.bookmarks.forEach(bm => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn";
+          b.style.padding = "6px 12px";
+          b.style.fontSize = "12px";
+          b.textContent = bm.name;
+          b.addEventListener("click", () => navigateBrowser(bm.url));
+          box.appendChild(b);
+        });
+      }
+
+      function navigateBrowser(raw) {
+        let target = raw.trim();
+        if (!target) return;
+        if (!/^https?:\/\//i.test(target)) {
+          if (target.includes(".") && !target.includes(" ")) {
+            target = "https://" + target;
+          } else {
+            target = `https://www.google.com/search?q=${encodeURIComponent(target)}`;
+          }
+        }
+        document.getElementById("browserUrlInput").value = target;
+        document.getElementById("browserStatusText").textContent = `Loaded: ${target}`;
+        document.getElementById("browserFrame").src = target;
+      }
+
+      document.getElementById("browserForm").addEventListener("submit", e => {
+        e.preventDefault();
+        navigateBrowser(document.getElementById("browserUrlInput").value);
+      });
+      document.getElementById("browserOpenTabBtn").addEventListener("click", () => {
+        const u = document.getElementById("browserUrlInput").value.trim() || "https://www.google.com";
+        const target = /^https?:\/\//i.test(u) ? u : `https://${u}`;
+        window.open(target, "_blank", "noopener");
+      });
+
+      // 8. Code Vault Logic
+      function renderVault() {
+        const tabs = document.getElementById("vaultFileTabs");
+        tabs.innerHTML = "";
+        DEFAULT_VAULT_FILES.forEach(vf => {
+          const b = document.createElement("button");
+          b.className = `code-tab ${vf.id === activeVaultId ? "active" : ""}`;
+          b.textContent = vf.name;
+          b.addEventListener("click", () => {
+            activeVaultId = vf.id;
+            renderVault();
+          });
+          tabs.appendChild(b);
+        });
+        const active = DEFAULT_VAULT_FILES.find(v => v.id === activeVaultId) || DEFAULT_VAULT_FILES[0];
+        document.getElementById("vaultCodeArea").value = active.code;
+        document.getElementById("vaultPreviewFrame").srcdoc = active.code;
+      }
+
+      document.getElementById("vaultRunBtn").addEventListener("click", () => {
+        document.getElementById("vaultPreviewFrame").srcdoc = document.getElementById("vaultCodeArea").value;
+      });
+      document.getElementById("vaultPromotePageBtn").addEventListener("click", () => {
+        const active = DEFAULT_VAULT_FILES.find(v => v.id === activeVaultId);
+        closeModal("codeVaultModal");
+        openPageModal(null, {
+          title: active ? active.name.replace(/\.html$/i, "") : "Vault Page",
+          html: document.getElementById("vaultCodeArea").value
+        });
+      });
+      document.getElementById("vaultDownloadBtn").addEventListener("click", () => {
+        const active = DEFAULT_VAULT_FILES.find(v => v.id === activeVaultId);
+        const blob = new Blob([document.getElementById("vaultCodeArea").value], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = active ? active.name : "page.html";
+        a.click();
+      });
+
+      // 9. Database / Notes Vault Logic
+      function renderNotes() {
+        const list = document.getElementById("notesList");
+        list.innerHTML = "";
+        if (!state.notes.length) {
+          list.innerHTML = `<div style="color:rgba(255,255,255,0.65);font-size:13px;">No records saved yet.</div>`;
+          return;
+        }
+        state.notes.forEach(n => {
+          const card = document.createElement("div");
+          card.className = "note-card";
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:14px;">${escHtml(n.title)}</strong>
+              <button class="mini-act-btn" data-del-note="${n.id}">🗑</button>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.82);line-height:1.45;">${escHtml(n.body)}</div>
+          `;
+          card.querySelector("[data-del-note]").addEventListener("click", () => {
+            state.notes = state.notes.filter(x => x.id !== n.id);
+            saveState();
+            renderNotes();
+          });
+          list.appendChild(card);
+        });
+      }
+      document.getElementById("addNoteBtn").addEventListener("click", () => {
+        const title = document.getElementById("noteTitleInput").value.trim() || "Note";
+        const body = document.getElementById("noteBodyInput").value.trim();
+        if (!body) return toast("Write something in your note.");
+        state.notes.unshift({ id: `n_${Date.now()}`, title, body });
+        saveState();
+        document.getElementById("noteTitleInput").value = "";
+        document.getElementById("noteBodyInput").value = "";
+        renderNotes();
+        toast("Note saved.");
+      });
+
+      // Header Buttons & Filters
+      document.getElementById("openAddWidgetBtn").addEventListener("click", () => openWidgetModal(null));
+      document.getElementById("openAddPageBtn").addEventListener("click", () => openPageModal(null));
+      document.getElementById("openWallpaperBtn").addEventListener("click", () => { renderWallpaperStudio(); openModal("wallpaperModal"); });
+      document.getElementById("openFontsBtn").addEventListener("click", () => { renderFontStudio(); openModal("fontModal"); });
+
+      document.querySelectorAll("[data-layout]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-layout]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.layout = btn.dataset.layout;
+          saveState();
+          renderGrid();
+        });
+      });
+
+      document.querySelectorAll("[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.filter = btn.dataset.filter;
+          saveState();
+          renderGrid();
+        });
+      });
+
+      // Drawer
+      const openDrawer = () => {
+        document.getElementById("drawerBackdrop").classList.add("open");
+        document.getElementById("sideDrawer").classList.add("open");
+      };
+      const closeDrawer = () => {
+        document.getElementById("drawerBackdrop").classList.remove("open");
+        document.getElementById("sideDrawer").classList.remove("open");
+      };
+      document.getElementById("menuBtn").addEventListener("click", openDrawer);
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+      document.querySelectorAll("[data-drawer-action]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          closeDrawer();
+          const act = btn.dataset.drawerAction;
+          if (act === "apps") openModal("appsModal");
+          else if (act === "browser") openModal("browserModal");
+          else if (act === "files") { renderFiles(); openModal("filesModal"); }
+          else if (act === "add-widget") openWidgetModal(null);
+          else if (act === "add-page") openPageModal(null);
+          else if (act === "wallpaper") { renderWallpaperStudio(); openModal("wallpaperModal"); }
+          else if (act === "fonts") { renderFontStudio(); openModal("fontModal"); }
+          else if (act === "export") {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "anseer-book-backup.json";
+            a.click();
+            toast("Backup exported!");
+          } else if (act === "import") {
+            document.getElementById("importJsonInput").click();
+          } else if (act === "reset") {
+            state = defaultState();
+            saveState();
+            initUI();
+            toast("Launcher reset to defaults.");
+          }
+        });
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || "{}"));
+            state = { ...defaultState(), ...parsed };
+            saveState();
+            initUI();
+            toast("Backup imported!");
+          } catch {
+            toast("Invalid JSON backup file.");
+          }
+        };
+        r.readAsText(file);
+      });
+
+      // Fullscreen toggle
+      const fsBtn = document.getElementById("fullscreenBtn");
+      function syncFsLabel() {
+        fsBtn.textContent = document.fullscreenElement ? "⤢ Exit Full" : "⛶ Fullscreen";
+      }
+      fsBtn.addEventListener("click", () => {
+        if (window.AnseerAndroid && typeof window.AnseerAndroid.toggleFullscreen === "function") {
+          window.AnseerAndroid.toggleFullscreen();
+          return;
+        }
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {
+              toast("Fullscreen: press F4 (Chromebook) or F11.");
+            });
+          } else {
+            toast("Fullscreen: press F4 (Chromebook) or F11.");
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+      document.addEventListener("fullscreenchange", syncFsLabel);
+
+      function initUI() {
+        document.querySelectorAll("[data-layout]").forEach(b => b.classList.toggle("active", b.dataset.layout === state.layout));
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === state.filter));
+        applyWallpaper();
+        applyFonts();
+        updateClock();
+        renderGrid();
+        renderApps();
+        renderBookmarks();
+      }
+
+      initUI();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
